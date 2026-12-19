@@ -1,0 +1,196 @@
+{% extends "site/base.html" %}
+{% block title %}Events | EventHub{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Find the conference that moves your career.</h1>
+    <p class="lead">Workshops, summits and bootcamps in web development, data science and mobile. Pick one, register in a click, and keep track of your places.</p>
+    <a class="btn-dark" href="#catalogue">Browse events</a>
+  </div>
+  <svg class="hero-art" viewBox="0 0 440 320" fill="none" stroke="#000f3c" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="225" cy="172" rx="195" ry="72" transform="rotate(-18 225 172)"/>
+    <ellipse cx="225" cy="172" rx="152" ry="52" transform="rotate(-18 225 172)" opacity=".45"/>
+    <g transform="rotate(-8 225 172)">
+      <rect x="145" y="96" width="160" height="150" rx="18" fill="#fff" stroke-width="2.2"/>
+      <path d="M145 142v-28a18 18 0 0 1 18-18h124a18 18 0 0 1 18 18v28z" fill="#e8742a" stroke-width="2.2"/>
+      <path d="M185 84v24M265 84v24" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#000f3c" stroke="none">
+        <circle cx="178" cy="170" r="5"/><circle cx="225" cy="170" r="5"/><circle cx="272" cy="170" r="5"/>
+        <circle cx="178" cy="198" r="5"/><circle cx="272" cy="198" r="5"/>
+        <circle cx="178" cy="226" r="5"/><circle cx="225" cy="226" r="5"/>
+      </g>
+      <circle cx="225" cy="198" r="15" fill="#0144dd" stroke="none"/>
+      <path d="M218 198l5 5 9-10" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g stroke="none">
+      <circle cx="378" cy="72" r="21" fill="#000f3c"/><path d="M369 72l6 6 11-12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="398" cy="158" r="18" fill="#0144dd"/><circle cx="398" cy="153" r="5" fill="#fff"/><path d="M388 168a10 8 0 0 1 20 0z" fill="#fff"/>
+      <circle cx="338" cy="244" r="19" fill="#e8742a"/><path d="M338 254s-8-7-8-13a8 8 0 0 1 16 0c0 6-8 13-8 13z" fill="#fff"/><circle cx="338" cy="241" r="3" fill="#e8742a"/>
+      <circle cx="62" cy="96" r="8" fill="#e8742a"/><circle cx="118" cy="52" r="11" fill="#000f3c"/><circle cx="410" cy="238" r="5" fill="#0144dd"/>
+      <path d="M0-22C2-7 7-2 22 0 7 2 2 7 0 22-2 7-7 2-22 0-7-2-2-7 0-22z" transform="translate(76 238)" fill="#000f3c"/>
+      <path d="M0-12C1-4 4-1 12 0 4 1 1 4 0 12-1 4-4 1-12 0-4-1-1-4 0-12z" transform="translate(300 40)" fill="#e8742a"/>
+    </g>
+  </svg>
+</section>
+
+<section class="marks-bar" aria-label="Topics">
+  <button class="mk-btn" type="button" data-dir="-1" aria-label="Scroll topics left">&#8249;</button>
+  <div class="marks" id="marks" tabindex="0">
+    {% for c in categories %}<a class="mark {% cycle 'mark-1' 'mark-2' 'mark-3' %}{% if active_slug == c.slug %} on{% endif %}" href="?category={{ c.slug }}#catalogue">{{ c.name }}</a>{% endfor %}
+  </div>
+  <button class="mk-btn" type="button" data-dir="1" aria-label="Scroll topics right">&#8250;</button>
+  <span class="mark-mono">{{ categories|length }} topics &middot; {{ total_active }} open events</span>
+</section>
+<div id="result-note">{% if active_slug or deal or q %}<p class="result-note">Showing {{ events|length }} event{{ events|length|pluralize }}{% if active_name %} in {{ active_name }}{% elif deal %} under $50 or in Web Development{% endif %}{% if q %} matching &ldquo;{{ q }}&rdquo;{% endif %}. <a href="#catalogue">Jump to the list &darr;</a> &middot; <a href="{% url 'dashboard' %}" data-live>Clear</a></p>{% endif %}</div>
+
+<section class="sec" id="catalogue">
+  <div class="sec-head">
+    <h2><mark>Events</mark></h2>
+    <p>Every open event with its date, price and how many places are left. Filter by topic or use the deals shortcut.</p>
+  </div>
+
+  <form class="filters" method="get" action="#catalogue">
+    <div class="chips" id="chips">
+      <a class="chip {% if not active_slug and not deal %}on{% endif %}" href="{% url 'dashboard' %}#catalogue">All</a>
+      {% for c in categories %}<a class="chip {% if active_slug == c.slug %}on{% endif %}" href="?category={{ c.slug }}#catalogue">{{ c.name }}</a>{% endfor %}
+      <a class="chip chip-deal {% if deal %}on{% endif %}" href="?deal=1#catalogue">Under $50 or Web Dev</a>
+    </div>
+    <div class="search">
+      {% if active_slug %}<input type="hidden" name="category" value="{{ active_slug }}">{% endif %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Search by title">
+      <button class="btn-dark" type="submit">Search</button>
+    </div>
+  </form>
+
+  <div class="egrid" id="egrid">
+    {% for event in events %}
+    {% with n=event.attendees.all|length %}
+    <article class="ecard" id="event-{{ event.id }}">
+      <div class="ecard-body">
+        <div class="ecard-top">
+          <span class="tag">{{ event.category.name }}</span>
+          {% if n > event.max_capacity %}<span class="flag flag-over">Over capacity</span>
+          {% elif n == event.max_capacity %}<span class="flag">Full</span>{% endif %}
+        </div>
+        <h3><mark>{{ event.title }}</mark></h3>
+        <p class="desc">{{ event.description|truncatewords:14 }}</p>
+        <p class="when">{{ event.start_date|date:"j M Y" }} &middot; {{ event.location|default:"Online" }}</p>
+      </div>
+      <div class="ecard-art">{% include "admin/_icon.html" with name="calendar" %}</div>
+      <div class="ecard-foot">
+        <div class="meter"><i style="width:{% widthratio n event.max_capacity 100 %}%"></i></div>
+        <div class="foot-row">
+          <strong class="price">{% if event.price == 0 %}Free{% else %}${{ event.price }}{% endif %}</strong>
+          <span class="cap">{{ n }} / {{ event.max_capacity }} places</span>
+        </div>
+        {% if user.is_authenticated %}
+          {% if event.id in my_event_ids %}<span class="go go-done">Registered</span>
+          {% else %}<form method="post" action="{% url 'web-register-event' event.id %}">{% csrf_token %}<button class="go" type="submit"><i>&#8599;</i> Register</button></form>{% endif %}
+        {% else %}<a class="go" href="{% url 'login' %}?next=/%23event-{{ event.id }}"><i>&#8599;</i> Log in to register</a>{% endif %}
+      </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="empty">No events match this filter.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta">
+  <div>
+    <h3>Let&rsquo;s make things happen</h3>
+    {% if user.is_authenticated %}
+      <p>You are signed in as {{ user.email }}. Pick an event above and take your seat, or look at the REST API behind this site.</p>
+      <a class="btn-dark" href="/api/">Open the API</a>
+    {% else %}
+      <p>Create a free account to register for events. It takes a minute and you only need an email address.</p>
+      <a class="btn-dark" href="{% url 'register' %}">Create your account</a>
+    {% endif %}
+  </div>
+  <svg viewBox="0 0 200 140" fill="none" stroke="#000f3c" stroke-width="1.4" aria-hidden="true">
+    <ellipse cx="100" cy="82" rx="86" ry="26" opacity=".5"/><ellipse cx="100" cy="82" rx="66" ry="18" opacity=".35"/>
+    <circle cx="100" cy="58" r="30" fill="#000f3c" stroke="none"/>
+    <ellipse cx="90" cy="54" rx="4" ry="6" fill="#fff" stroke="none"/><ellipse cx="110" cy="54" rx="4" ry="6" fill="#fff" stroke="none"/>
+    <path d="M147 52C148 66 154 70 168 72 154 74 148 80 147 94 146 80 140 74 126 72 140 70 146 66 147 52z" fill="#c5cde3" stroke="none"/>
+    <path d="M60 86C61 94 65 98 74 99 65 101 61 105 60 113 59 105 55 101 46 99 55 98 59 94 60 86z" fill="#e8742a" stroke="none"/>
+  </svg>
+</section>
+
+<section class="sec" id="how">
+  <div class="sec-head">
+    <h2><mark>How it works</mark></h2>
+    <p>Three steps from browsing to a confirmed place, on the website or through the REST API.</p>
+  </div>
+  <div class="steps">
+    <div><p>Create an account with just your email and a password. Organizers get the same login and can add events in the admin site.</p><a href="{% url 'register' %}">Create account <span>&#8599;</span></a></div>
+    <div><p>Browse the open events, filter by topic or use the deals shortcut for anything under $50 or in web development.</p><a href="#catalogue">Browse events <span>&#8599;</span></a></div>
+    <div><p>Press Register. You get a place straight away, and events that are full say so instead of taking your registration.</p><a href="/api/">See the API <span>&#8599;</span></a></div>
+  </div>
+</section>
+<script>
+(function () {
+  var strip = document.getElementById("marks");
+  if (!strip) return;
+  var bar = strip.parentElement, prev = bar.querySelector('[data-dir="-1"]'), next = bar.querySelector('[data-dir="1"]');
+  function sync() {
+    var more = strip.scrollWidth > strip.clientWidth + 2;
+    prev.hidden = next.hidden = !more;
+    prev.disabled = strip.scrollLeft <= 2;
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+  }
+  [prev, next].forEach(function (b) {
+    b.addEventListener("click", function () { strip.scrollBy({ left: b.dataset.dir * 320, behavior: "smooth" }); });
+  });
+  strip.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("resize", sync);
+  sync();
+})();
+
+(function () {
+  var strip = document.getElementById("marks"), grid = document.getElementById("egrid");
+  if (!window.fetch || !grid) return;
+  function swap(doc) {
+    ["result-note", "chips", "egrid"].forEach(function (id) {
+      var from = doc.getElementById(id), to = document.getElementById(id);
+      if (from && to) to.innerHTML = from.innerHTML;
+    });
+    var x = strip.scrollLeft;                       // keep the strip where the reader left it
+    strip.innerHTML = doc.getElementById("marks").innerHTML;
+    strip.scrollLeft = x;
+    var input = document.querySelector('.search input[type="search"]'), hidden = document.querySelector('.search input[name="category"]');
+    var params = new URL(location.href).searchParams;
+    if (input) input.value = params.get("q") || "";
+    if (hidden) hidden.remove();
+    if (params.get("category")) {
+      var h = document.createElement("input"); h.type = "hidden"; h.name = "category"; h.value = params.get("category");
+      document.querySelector(".search").prepend(h);
+    }
+  }
+  function load(url, push) {
+    var target = new URL(url, location.href); target.hash = "";
+    grid.classList.add("loading");
+    fetch(target.href, { headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        if (push) history.pushState({}, "", target.pathname + target.search);
+        swap(new DOMParser().parseFromString(html, "text/html"));
+      })
+      .catch(function () { location.href = target.href; })
+      .then(function () { grid.classList.remove("loading"); });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a.mark, a.chip, a[data-live]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    load(a.href, true);
+  });
+  var form = document.querySelector("form.filters");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var p = new URLSearchParams(new FormData(form));
+    load(location.pathname + "?" + p.toString(), true);
+  });
+  window.addEventListener("popstate", function () { load(location.href, false); });
+})();
+</script>
+{% endblock %}
