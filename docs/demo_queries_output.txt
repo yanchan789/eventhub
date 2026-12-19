@@ -1,0 +1,25 @@
+
+=== 1A. BEFORE optimization (N+1) ===
+SQL queries executed: 37
+
+=== 1B. AFTER optimization (select_related + prefetch_related) ===
+SQL queries executed: 2
+Queries saved: 35
+
+=== 2. Q object: price < 50 OR category slug = 'webdev' ===
+- Old Retro Conference | $30.00 | mobile
+- AI Builders Meetup | $0.00 | ai-ml
+- Django Masterclass | $99.00 | webdev
+- Cybersecurity Essentials | $45.00 | cybersecurity
+- React Workshop | $40.00 | webdev
+- Intro to Data Science | $49.99 | datascience
+- Game Dev Jam | $25.00 | game-dev
+- Startup Pitch Night | $15.00 | startup
+- Career Networking Mixer | $0.00 | networking
+
+=== 3. F expression: registered attendees > max_capacity ===
+- React Workshop | registered=3 | max_capacity=2
+- Flutter Mobile Bootcamp | registered=3 | max_capacity=2
+
+=== SQL generated for the Q query ===
+SELECT "events_event"."id", "events_event"."title", "events_event"."description", "events_event"."organizer_id", "events_event"."category_id", "events_event"."location", "events_event"."start_date", "events_event"."price", "events_event"."max_capacity", "events_event"."is_active", "events_event"."created_at" FROM "events_event" INNER JOIN "events_category" ON ("events_event"."category_id" = "events_category"."id") WHERE ("events_event"."price" < 50 OR "events_category"."slug" = webdev) ORDER BY "events_event"."start_date" ASC

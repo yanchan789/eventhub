@@ -1,0 +1,150 @@
+newman
+
+EventHub API Tests
+
+❏ 1. Auth
+↳ Register user (201)
+  POST http://127.0.0.1:8000/api/auth/register/ [201 Created, 432B, 137ms]
+  ✓  register: status is 201
+  ✓  password not leaked
+
+↳ Register invalid (400)
+  POST http://127.0.0.1:8000/api/auth/register/ [400 Bad Request, 430B, 3ms]
+  ✓  invalid register: status is 400
+
+↳ Login bad password (400)
+  POST http://127.0.0.1:8000/api/auth/login/ [400 Bad Request, 378B, 121ms]
+  ✓  bad login: status is 400
+
+↳ Login (200) - saves token
+  POST http://127.0.0.1:8000/api/auth/login/ [200 OK, 370B, 120ms]
+  ✓  login: status is 200
+  ✓  token returned
+
+❏ 2. Categories
+↳ List categories (200) - saves category_id
+  GET http://127.0.0.1:8000/api/categories/ [200 OK, 868B, 4ms]
+  ✓  categories: status is 200
+
+❏ 3. Events CRUD
+↳ Create event without token (401)
+  POST http://127.0.0.1:8000/api/events/ [401 Unauthorized, 422B, 2ms]
+  ✓  no auth: status is 401
+
+↳ Create event (201) - saves event_id
+  POST http://127.0.0.1:8000/api/events/ [201 Created, 715B, 5ms]
+  ✓  create: status is 201
+  ✓  organizer set from token
+  ✓  nested category_detail
+
+↳ Create event invalid price (400)
+  POST http://127.0.0.1:8000/api/events/ [400 Bad Request, 369B, 4ms]
+  ✓  negative price: status is 400
+  ✓  price error
+
+↳ Create event missing fields (400)
+  POST http://127.0.0.1:8000/api/events/ [400 Bad Request, 455B, 4ms]
+  ✓  missing fields: status is 400
+
+↳ List events (200)
+  GET http://127.0.0.1:8000/api/events/ [200 OK, 4.5kB, 5ms]
+  ✓  list: status is 200
+  ✓  paginated
+
+↳ Get event (200)
+  GET http://127.0.0.1:8000/api/events/16/ [200 OK, 732B, 4ms]
+  ✓  detail: status is 200
+  ✓  same id
+
+↳ Get missing event (404)
+  GET http://127.0.0.1:8000/api/events/999999/ [404 Not Found, 396B, 3ms]
+  ✓  not found: status is 404
+
+↳ Update event PUT (200)
+  PUT http://127.0.0.1:8000/api/events/16/ [200 OK, 733B, 7ms]
+  ✓  put: status is 200
+  ✓  title changed
+
+↳ Partial update PATCH (200)
+  PATCH http://127.0.0.1:8000/api/events/16/ [200 OK, 733B, 7ms]
+  ✓  patch: status is 200
+  ✓  price changed
+
+↳ Register for event (201)
+  POST http://127.0.0.1:8000/api/events/16/register/ [201 Created, 379B, 7ms]
+  ✓  register attendee: status is 201
+
+↳ Register twice (400)
+  POST http://127.0.0.1:8000/api/events/16/register/ [400 Bad Request, 374B, 4ms]
+  ✓  duplicate registration: status is 400
+
+↳ Delete event (204)
+  DELETE http://127.0.0.1:8000/api/events/16/ [204 No Content, 310B, 5ms]
+  ✓  delete: status is 204
+
+↳ Get deleted event (404)
+  GET http://127.0.0.1:8000/api/events/16/ [404 Not Found, 396B, 3ms]
+  ✓  gone after delete: status is 404
+
+❏ 4. Filters and ORM endpoints
+↳ Filter by category slug
+  GET http://127.0.0.1:8000/api/events/?category=webdev [200 OK, 1.19kB, 4ms]
+  ✓  filter category: status is 200
+  ✓  all webdev
+
+↳ Filter by price range
+  GET http://127.0.0.1:8000/api/events/?min_price=20&max_price=100 [200 OK, 4.06kB, 5ms]
+  ✓  filter price: status is 200
+  ✓  in range
+
+↳ Search by title
+  GET http://127.0.0.1:8000/api/events/?search=django [200 OK, 788B, 4ms]
+  ✓  search: status is 200
+
+↳ Q objects: price < 50 OR webdev
+  GET http://127.0.0.1:8000/api/events/cheap-or-webdev/ [200 OK, 4.01kB, 4ms]
+  ✓  Q query: status is 200
+  ✓  price<50 or webdev
+
+↳ F expressions: over capacity
+  GET http://127.0.0.1:8000/api/events/over-capacity/ [200 OK, 1.13kB, 4ms]
+  ✓  F query: status is 200
+  ✓  attendees > capacity
+
+❏ 5. Users (admin only)
+↳ List users without token (401)
+  GET http://127.0.0.1:8000/api/users/ [401 Unauthorized, 416B, 1ms]
+  ✓  users no token: status is 401
+
+↳ List users as normal user (403)
+  GET http://127.0.0.1:8000/api/users/ [403 Forbidden, 385B, 2ms]
+  ✓  users non-admin: status is 403
+
+↳ Admin login (200) - saves admin_token
+  POST http://127.0.0.1:8000/api/auth/login/ [200 OK, 370B, 122ms]
+  ✓  admin login: status is 200
+
+↳ List users as admin (200)
+  GET http://127.0.0.1:8000/api/users/ [200 OK, 2.21kB, 3ms]
+  ✓  users admin: status is 200
+  ✓  emails listed, no passwords
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                41 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 884ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 18.63kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 22ms [min: 1ms, max: 137ms, s.d.: 43ms] │
+└────────────────────────────────────────────────────────────────┘
