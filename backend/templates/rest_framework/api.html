@@ -1,0 +1,71 @@
+{% extends "rest_framework/base.html" %}
+
+{% block title %}EventHub API{% endblock %}
+
+{% block style %}
+{{ block.super }}
+<style>
+  :root { --navy:#000f3c; --navy2:#021442; --blue:#0144dd; --blue-dark:#0033aa; --orange:#e8742a; --ink:#0a1a4b; --mist:#eef2fb; }
+  body { background:var(--mist) !important; color:var(--ink); border-top:0 !important; font-family:"Mulish","Helvetica Neue",Arial,sans-serif; }
+  a { color:var(--blue); }
+  a:hover, a:focus { color:var(--orange); }
+
+  .navbar, .navbar-inverse { background:var(--navy) !important; border:0 !important; border-bottom:3px solid var(--orange) !important; }
+  .navbar-inverse .navbar-brand, .navbar-inverse .navbar-nav>li>a { color:#fff !important; }
+  .navbar-inverse .navbar-nav>li>a:hover, .navbar-inverse .navbar-brand:hover { color:var(--orange) !important; }
+  .navbar-brand b { color:var(--orange); font-weight:700; }
+  .navbar-inverse .navbar-nav>.open>a, .navbar-inverse .navbar-nav>.open>a:hover { background:var(--navy2) !important; color:#fff !important; }
+  .dropdown-menu { background:var(--navy2); border:0; border-top:3px solid var(--orange); border-radius:0; }
+  .dropdown-menu>li>a { color:#fff; }
+  .dropdown-menu>li>a:hover { background:var(--blue); color:#fff; }
+
+  .breadcrumb a, .breadcrumb a:visited { color:var(--blue) !important; }
+  .breadcrumb a:hover { color:var(--orange) !important; }
+  .request-info { margin-bottom:0 !important; }
+  .breadcrumb { background:#fff; border:1px solid #dbe3f5; border-radius:0; }
+  .breadcrumb>li+li:before { color:var(--orange); }
+  .breadcrumb>.active { color:var(--ink); }
+
+  .page-header h1, h1 { color:var(--navy); font-weight:700; }
+  .page-header { border-bottom:2px solid var(--orange); }
+  .description { color:var(--ink); }
+
+  .btn { border-radius:3px; }
+  .btn-primary { background:var(--blue) !important; border-color:var(--blue) !important; color:#fff !important; }
+  .btn-primary:hover, .btn-primary:focus, .btn-primary:active, .open>.dropdown-toggle.btn-primary { background:var(--blue-dark) !important; border-color:var(--blue-dark) !important; }
+  .btn-default { background:#fff; border:1px solid var(--blue); color:var(--blue); }
+  .btn-default:hover { background:var(--blue); color:#fff; }
+  .btn-danger { background:var(--orange) !important; border-color:var(--orange) !important; }
+
+  .well, .request-info, .form-horizontal, .panel { background:#fff; border:1px solid #dbe3f5; border-radius:0; box-shadow:none; }
+  .request-info pre, .request-info { color:var(--navy); }
+
+  pre.prettyprint, .response-info { background:var(--navy2) !important; border:0 !important; border-left:4px solid var(--orange) !important; border-radius:0; color:#e6efff; }
+  .prettyprint .pln, .prettyprint .nocode, .response-info { color:#e6efff; }
+  .prettyprint .str { color:#ffb27a; }
+  .prettyprint .lit, .prettyprint .kwd, .prettyprint .typ { color:#8fb8ff; }
+  .prettyprint .pun, .prettyprint .opn, .prettyprint .clo { color:#7f93c4; }
+  .prettyprint .tag, .prettyprint .atn { color:#8fb8ff; }
+  .prettyprint a { color:#8fb8ff; }
+  .prettyprint a:hover { color:var(--orange); }
+  .meta b { color:#fff; }
+
+  .nav-tabs>li.active>a, .nav-tabs>li.active>a:hover { color:var(--navy); border-bottom:3px solid var(--orange); }
+  .nav-tabs>li>a { color:var(--blue); }
+  .form-control:focus { border-color:var(--blue); box-shadow:0 0 0 2px rgba(1,68,221,.2); }
+  .pagination>li>a { color:var(--blue); }
+  .pagination>.active>a { background:var(--blue); border-color:var(--blue); }
+
+  /* shared dropdown + field spacing (same as the admin) */
+  select, select.form-control { -webkit-appearance:none; appearance:none; height:44px; padding:0 46px 0 14px !important; border:1.5px solid #cdd7ee; border-radius:10px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a1a4b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center / 16px !important; color:var(--ink); }
+  input.form-control, textarea.form-control { padding:10px 14px; border:1.5px solid #cdd7ee; border-radius:10px; box-shadow:none; }
+  input.form-control { height:44px; }
+  .form-group { margin-bottom:18px; }
+  .btn { padding:10px 20px; }
+  .btn-sm, .btn-xs { padding:6px 14px; }
+</style>
+{% endblock %}
+
+{% block branding %}
+  <a class="navbar-brand" rel="nofollow" href="{% url 'api-root' %}">Event<b>Hub</b> API</a>
+{% endblock %}

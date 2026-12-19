@@ -1,0 +1,85 @@
+{% extends "admin/index.html" %}
+
+{% block content_title %}{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block nav-sidebar %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="eh-top">
+  <div class="eh-pagehead"><h1>Dashboard</h1><p>Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}. Manage events, people and registrations.</p></div>
+  <div class="eh-top-btns">
+    <a class="eh-btn-line" href="/">{% include "admin/_icon.html" with name="globe" %} View website</a>
+    <a class="eh-btn-navy" href="{% url 'admin:events_event_add' %}">+ Add New Event</a>
+  </div>
+</div>
+
+<section class="eh-stats">
+  {% for s in stats %}
+  <a class="eh-stat {% if s.warn and s.value %}eh-stat-warn{% endif %}" href="{{ s.url }}">
+    <div><span>{{ s.label }}</span><strong>{{ s.value }}</strong></div>
+    <i>{% include "admin/_icon.html" with name=s.icon %}</i>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="eh-table-card">
+  
+  <form class="eh-find" method="get" action="" onsubmit="this.action=this.target_list.value;">
+    <label for="eh-find-q">Quick find</label>
+    <select name="target_list" id="eh-find-what">
+      <option value="{% url 'admin:events_event_changelist' %}">Events</option>
+      <option value="{% url 'admin:users_user_changelist' %}">Users</option>
+      <option value="{% url 'admin:events_registration_changelist' %}">Registrations</option>
+    </select>
+    <input type="text" name="q" id="eh-find-q" placeholder="Type a title or email">
+    <button type="submit" class="eh-btn-blue">Search</button>
+  </form>
+
+  <table class="eh-table">
+    <thead><tr><th>What</th><th class="num">Records</th><th class="act">Actions</th></tr></thead>
+    <tbody>
+    {% for app in app_list %}{% for m in app.models %}
+      <tr>
+        <td><div class="eh-cell"><i class="eh-ico">{% include "admin/_icon.html" with name=m.object_name %}</i><div><strong>{{ m.name }}</strong><small class="muted">{{ m.blurb }}</small></div></div></td>
+        <td class="num">{{ m.count }}</td>
+        <td class="act">
+          {% if m.admin_url %}<a class="eh-btn-blue" href="{{ m.admin_url }}">View / Edit</a>{% endif %}
+          {% if m.add_url %}<a class="eh-btn-line" href="{{ m.add_url }}">+ Add</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+</section>
+<div class="eh-two">
+  <section class="eh-card">
+    <header><h3>Places taken per event</h3><a href="{{ events_url }}">Manage events</a></header>
+    {% for r in event_rows %}
+    <a class="eh-bar" href="{{ r.edit_url }}">
+      <span class="eh-bar-name">{{ r.event.title }}</span>
+      <span class="eh-bar-track"><span class="eh-bar-fill {% if r.over %}over{% elif r.full %}full{% endif %}" style="width:{{ r.pct }}%"></span></span>
+      <span class="eh-bar-num {% if r.over %}over{% endif %}">{{ r.taken }} / {{ r.cap }}</span>
+    </a>
+    {% empty %}<p class="eh-empty">No active events yet.</p>{% endfor %}
+    <p class="eh-legend"><i class="ok"></i>Open <i class="full"></i>Full <i class="over"></i>Over capacity</p>
+  </section>
+
+  <section class="eh-card">
+    <header>
+      <h3>Recent registrations</h3>
+      <form action="{{ regs_url }}" method="get" class="eh-mini-search">{% include "admin/_icon.html" with name="search" %}<input type="text" name="q" placeholder="Search" aria-label="Search registrations"></form>
+    </header>
+    <ul class="eh-list">
+      {% for r in recent %}
+      <li><a href="{% url 'admin:events_registration_change' r.pk %}">
+        <b class="eh-avatar">{{ r.attendee.email|slice:":1"|upper }}</b>
+        <span><strong>{{ r.attendee.email }}</strong><small>{{ r.event.title }}</small></span>
+        <em>{{ r.registered_at|date:"M j, H:i" }}</em>
+      </a></li>
+      {% empty %}<li class="eh-empty">No registrations yet.</li>{% endfor %}
+    </ul>
+    <a class="eh-more" href="{{ regs_url }}">See all registrations</a>
+  </section>
+</div>
+
+{% endblock %}

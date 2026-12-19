@@ -1,0 +1,12 @@
+{% extends "admin/change_form.html" %}
+
+{% block content_title %}
+<div class="eh-formhead">
+  <i>{% include "admin/_icon.html" with name=opts.object_name %}</i>
+  <div>
+    <h1>{% if add %}Add {{ opts.verbose_name }}{% else %}Edit {{ opts.verbose_name }}{% endif %}</h1>
+    <p>{% if add %}Fill in the details below, then save.{% else %}{{ original }} &middot; update the details, then save.{% endif %}</p>
+  </div>
+</div>
+{% endblock %}
+{% block content_subtitle %}{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin/change_list.html" %}
+{% load eh_admin %}
+
+{% block content_title %}
+  {% if eh_sub %}<div class="eh-pagehead"><h1>{{ title }}</h1><p>{{ eh_sub }}</p></div>{% else %}{{ block.super }}{% endif %}
+  {% if eh_stats %}
+  <section class="eh-stats eh-stats-list">
+    {% for s in eh_stats %}
+    <div class="eh-stat {% if s.warn and s.value %}eh-stat-warn{% endif %}">
+      <div><span>{{ s.label }}</span><strong>{{ s.value }}</strong></div>
+      <i>{% include "admin/_icon.html" with name=s.icon %}</i>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+{% endblock %}
+
+{% block search %}
+<div class="eh-toolbar">
+  {{ block.super }}
+  {% if cl.has_filters %}
+  <div class="eh-filters">
+    {% eh_filters cl as dropdowns %}
+    {% for d in dropdowns %}
+    <select aria-label="{{ d.title }}" onchange="if (this.value) window.location.href = this.value;">
+      {% for o in d.options %}<option value="{{ o.url }}" {% if o.selected %}selected{% endif %}>{{ d.title }}: {{ o.label }}</option>{% endfor %}
+    </select>
+    {% endfor %}
+    {% if cl.has_active_filters %}<a class="eh-clear" href="{{ cl.clear_all_filters_qs }}">Clear filters</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block filters %}{% endblock %}

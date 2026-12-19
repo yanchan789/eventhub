@@ -1,0 +1,20 @@
+<nav class="eh-side" aria-label="Admin navigation">
+  <form class="eh-side-search" action="{% url 'admin:events_event_changelist' %}" method="get">
+    {% include "admin/_icon.html" with name="search" %}
+    <input type="text" name="q" placeholder="Search events" aria-label="Search events">
+  </form>
+  <a class="eh-nav {% if request.path == '/admin/' %}on{% endif %}" href="{% url 'admin:index' %}">{% include "admin/_icon.html" with name="grid" %}Dashboard</a>
+  {% for app in available_apps %}
+    <p class="eh-nav-label">{{ app.name }}</p>
+    {% for m in app.models %}{% if m.admin_url %}
+    <a class="eh-nav {% if m.admin_url in request.path %}on{% endif %}" href="{{ m.admin_url }}">{% include "admin/_icon.html" with name=m.object_name %}{{ m.name }}</a>
+    {% endif %}{% endfor %}
+  {% endfor %}
+  <div class="eh-side-foot">
+    <a class="eh-nav" href="/">{% include "admin/_icon.html" with name="globe" %}View website</a>
+    <a class="eh-nav" href="/api/">{% include "admin/_icon.html" with name="code" %}Open API</a>
+    <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}
+      <button type="submit" class="eh-nav">{% include "admin/_icon.html" with name="logout" %}Log out</button>
+    </form>
+  </div>
+</nav>
