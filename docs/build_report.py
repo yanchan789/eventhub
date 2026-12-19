@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 BACK = ROOT / "backend"
 NAME, SID = "Saw Yan Lin Oo", "240702402649"
-REPO = "https://github.com/Saw-YanLinOo/eventhub"
+REPO = "https://github.com/yanchan789/eventhub"
 OUT = DOCS / f"{SID}_midterm_practical.pdf"
 
 # ---------- 1. source-code screenshots -------------------------------------------------
